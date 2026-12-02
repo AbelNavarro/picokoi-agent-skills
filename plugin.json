@@ -1,0 +1,28 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "picokoi",
+  "displayName": "Picokoi",
+  "version": "1.0.0",
+  "description": "Cron and heartbeat monitoring: create checks (even without an account), instrument scheduled jobs, verify real pings, and diagnose alerts with Picokoi.",
+  "author": {
+    "name": "Picokoi",
+    "url": "https://picokoi.com"
+  },
+  "homepage": "https://picokoi.com",
+  "repository": "https://github.com/AbelNavarro/picokoi-agent-skills",
+  "license": "MIT",
+  "logo": "assets/logo.svg",
+  "keywords": [
+    "cron",
+    "monitoring",
+    "heartbeat",
+    "scheduled-jobs",
+    "alerts",
+    "devops"
+  ],
+  "suggestedPrompts": [
+    "Find the scheduled jobs in this repo and set up Picokoi monitoring for them.",
+    "Which of my Picokoi checks are down, and why?",
+    "Did my backup job send a real ping to Picokoi after I ran it?"
+  ]
+}

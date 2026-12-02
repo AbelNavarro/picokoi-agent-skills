@@ -1,0 +1,80 @@
+# Picokoi Agent Skill & Plugins
+
+Official [Agent Skill](https://agentskills.io) and plugin bundle for **[Picokoi](https://picokoi.com)** — cron and heartbeat monitoring for scheduled jobs, CI pipelines, and backups.
+
+A job requests its unique ping URL after it runs; if a ping is late or reports failure (`/fail`), Picokoi alerts Slack, Discord, Microsoft Teams, Telegram, or a signed webhook. When Picokoi itself is degraded, affected checks report `UNKNOWN` instead of false `DOWN` alerts.
+
+## Works even without a Picokoi account
+
+With the `picokoi` skill installed, a coding agent can:
+1. Scan your repository for scheduled jobs (read-only) and propose checks.
+2. Create a working heartbeat check in one `POST https://picokoi.com/v1/trial/checks` call — no signup or token needed.
+3. Wire the ping line into your job, run it, and confirm the real ping arrived.
+4. Hand you a claim link (`https://picokoi.com/claim#...`): sign in with Google to keep the check with the exact same ping URL and add alerts.
+
+If you already have a Picokoi account, the bundled remote MCP server (`https://picokoi.com/mcp`) connects over OAuth 2.1 (or a `pko_...` bearer token for headless/CI environments) with 13 tools.
+
+---
+
+## Installation
+
+### Universal Agent Skill (`skills` CLI)
+
+Works with Claude Code, Codex, Cursor, Gemini CLI, Antigravity, Copilot, Windsurf, OpenCode, and other Agent Skills clients:
+
+```bash
+npx skills add AbelNavarro/picokoi-agent-skills
+```
+
+### Claude Code (Plugin + Remote MCP + Skill)
+
+```bash
+claude plugin marketplace add AbelNavarro/picokoi-agent-skills
+claude plugin install picokoi@picokoi
+```
+
+Or connect only the remote MCP server directly:
+
+```bash
+claude mcp add --transport http picokoi https://picokoi.com/mcp
+```
+
+### Google Antigravity (Plugin + Remote MCP + Skill)
+
+```bash
+agy plugin install https://github.com/AbelNavarro/picokoi-agent-skills
+```
+
+### Gemini CLI (Extension + Remote MCP + Context)
+
+```bash
+gemini extensions install https://github.com/AbelNavarro/picokoi-agent-skills
+```
+
+### OpenAI Codex (Remote MCP + Skill)
+
+```bash
+npx skills add AbelNavarro/picokoi-agent-skills
+codex mcp add picokoi --url https://picokoi.com/mcp
+```
+
+---
+
+## What's Included
+
+| Path | Purpose |
+|---|---|
+| `skills/picokoi/SKILL.md` | Agent Skill: job discovery, no-account trial & claim, MCP/REST workflows, verification & secret guardrails |
+| `skills/picokoi/references/api-and-mcp.md` | Complete reference for all 13 MCP tools and `/v1` + `/v1/trial` REST endpoints |
+| `skills/picokoi/references/job-recipes.md` | Instrumentation snippets for crontab, shell, systemd, GitHub Actions, Python, and Node.js |
+| `.claude-plugin/` | Claude Code plugin (with inline remote MCP server) and marketplace manifests |
+| `plugin.json` + `mcp_config.json` | Google Antigravity plugin and remote MCP configuration |
+| `gemini-extension.json` + `rules/GEMINI.md` | Gemini CLI extension manifest and shared rules |
+
+## Links
+
+- Website & sign-in: https://picokoi.com
+- Documentation: https://picokoi.com/help
+- Agent index (`llms.txt`): https://picokoi.com/llms.txt
+- Service status: https://picokoi.com/status
+- Support: contact@picokoi.com

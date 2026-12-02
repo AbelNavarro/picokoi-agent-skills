@@ -1,0 +1,35 @@
+{
+  "name": "picokoi",
+  "owner": {
+    "name": "Picokoi",
+    "email": "contact@picokoi.com"
+  },
+  "metadata": {
+    "description": "Official Picokoi monitoring plugin and agent skill for cron jobs, CI pipelines, and scheduled tasks.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "picokoi",
+      "source": "./",
+      "description": "Cron and heartbeat monitoring: create checks (even without an account), instrument scheduled jobs, verify real pings, and diagnose alerts with Picokoi.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Picokoi",
+        "email": "contact@picokoi.com"
+      },
+      "homepage": "https://picokoi.com",
+      "repository": "https://github.com/AbelNavarro/picokoi-agent-skills",
+      "license": "MIT",
+      "keywords": [
+        "cron",
+        "monitoring",
+        "heartbeat",
+        "scheduled-jobs",
+        "alerts",
+        "devops"
+      ],
+      "category": "monitoring"
+    }
+  ]
+}
