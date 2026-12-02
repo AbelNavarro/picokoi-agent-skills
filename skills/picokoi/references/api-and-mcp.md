@@ -14,8 +14,8 @@ Connect to `https://picokoi.com/mcp` using OAuth 2.1 (interactive clients) or `A
 | `get_account` | Read | Connected email, `checks_used`, `checks_allowed`, and web URL. |
 | `list_checks` | Read | List checks (optional `state`: `NEW`, `UP`, `DOWN`, `PAUSED`, `UNKNOWN`). |
 | `get_check` | Read | One check with its 5 most recent pings and state transitions (no IPs). |
-| `create_check` | Write | Create a heartbeat check (`name`, `period_seconds`, `grace_seconds`, optional `integration_ids`). Returns `ping_url`, `curl`, `fail_url`. |
-| `update_check` | Write | Rename a check or change `period_seconds` / `grace_seconds`. |
+| `create_check` | Write | Create a heartbeat check (`name`, `period_seconds` or `cron_expr`, `grace_seconds`, optional `integration_ids`). Returns `ping_url`, `curl`, `fail_url`. |
+| `update_check` | Write | Rename a check or change `period_seconds`, `cron_expr`, or `grace_seconds`. |
 | `pause_check` | Write | Suspend deadline evaluation and alerts until resumed. |
 | `resume_check` | Write | Resume a paused check. |
 | `delete_check` | Destructive | Permanently delete a check and its history; its ping URL stops working. |
@@ -27,7 +27,7 @@ Connect to `https://picokoi.com/mcp` using OAuth 2.1 (interactive clients) or `A
 
 ## 2. No-Account Trial REST API
 
-No authentication required to create. Interval schedules only (`period_sec` 60–31,536,000; `grace_sec` 60–604,800).
+No authentication required to create. Supports interval (`period_sec` 60–31,536,000) or 5-field UTC cron (`cron_expr`, `timezone: "UTC"`) schedules, with `grace_sec` 60–604,800.
 
 ### Create a trial check
 ```http

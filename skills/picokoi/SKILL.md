@@ -15,7 +15,7 @@ Picokoi monitors scheduled jobs by **heartbeat**: after a job succeeds, it sends
 ## Guardrails
 
 - **Heartbeat monitoring only:** Picokoi does not run user jobs and does not actively probe public website URLs. It tracks scheduled tasks that call their ping URL.
-- **Interval schedules only (for now):** Every check uses `period_sec` (60 to 31,536,000 s) and `grace_sec` (60 to 604,800 s). Convert cron schedules into their expected interval plus a sensible grace buffer (for example, a nightly 03:00 backup → `period_sec: 86400`, `grace_sec: 3600`).
+- **Interval or 5-field UTC cron schedules:** Every check uses `grace_sec` (60 to 604,800 s) plus either `period_sec` (60 to 31,536,000 s) or a standard 5-field UTC `cron_expr` (e.g. `"0 3 * * *"` for daily at 03:00 UTC, `"23 * * * *"` for minute 23 of every hour UTC).
 - **Ask before modifying code:** Scan the repository read-only first, propose the exact checks and code/crontab edits, and get the user's confirmation before editing files or creating checks.
 - **Never fake verification:** A check is only proven once the **actual job** runs and pings Picokoi. Never call `curl "$PING_URL"` yourself just to flip a check to `UP` and report it verified.
 - **Never commit secrets:** Treat ping URLs (`pk_...`), API tokens (`pko_...`), trial tokens (`pkt_...`), and claim URLs (`https://picokoi.com/claim#pkt_...`) as secrets. Store ping URLs in environment variables or CI secrets (e.g. `PICOKOI_PING_URL`), never hardcoded in committed source files.

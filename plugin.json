@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "picokoi",
   "displayName": "Picokoi",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Cron and heartbeat monitoring: create checks (even without an account), instrument scheduled jobs, verify real pings, and diagnose alerts with Picokoi.",
   "author": {
     "name": "Picokoi",
