@@ -18,6 +18,14 @@ If you already have a Picokoi account, the bundled remote MCP server (`https://p
 
 ## Installation
 
+### One-click Remote MCP Install
+
+Picokoi's remote MCP server (`https://picokoi.com/mcp`, OAuth 2.1, listed in the official MCP Registry as `com.picokoi/picokoi`):
+
+- **Cursor:** [Add Picokoi to Cursor](https://cursor.com/en-US/install-mcp?name=picokoi&config=eyJ1cmwiOiJodHRwczovL3BpY29rb2kuY29tL21jcCJ9)
+- **VS Code:** [Install Picokoi in VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522picokoi%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fpicokoi.com%252Fmcp%2522%257D)
+- **Claude Code:** `claude mcp add --transport http picokoi https://picokoi.com/mcp`
+
 ### Universal Agent Skill (`skills` CLI)
 
 Works with Claude Code, Codex, Cursor, Gemini CLI, Antigravity, Copilot, Windsurf, OpenCode, and other Agent Skills clients:
