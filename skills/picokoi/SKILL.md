@@ -55,10 +55,10 @@ See [references/api-and-mcp.md](./references/api-and-mcp.md) for exact payloads.
 
 #### Path 3: No-account trial (one `curl`, no auth)
 ```bash
-curl -sS -X POST https://picokoi.com/v1/trial/checks \
-  -H 'Content-Type: application/json' \
-  -d '{"name":"nightly-backup","schedule":{"kind":"interval","period_sec":86400,"grace_sec":3600}}'
+curl -sS https://picokoi.com/v1/trial/checks -d '{"name":"nightly-backup","cron":"0 3 * * *"}'
 ```
+Use `"every":"15m"` (or `"1h"`, `"7d"`) for interval jobs, and an optional `"grace":"10m"`. The canonical `{"name":…,"schedule":{…}}` body also works.
+**Several jobs?** Create the first check as above, then send `-H "Authorization: Bearer $PICOKOI_TRIAL_TOKEN"` when creating each further check: they join the same trial (up to 10), and the user claims them all with **one** `claim_url`.
 Save from the JSON response:
 - `ping_url` and `curl` (to wire into the job via env var / secret)
 - `trial_token` (`pkt_...`, to check verification status)
@@ -76,7 +76,7 @@ Consult [references/job-recipes.md](./references/job-recipes.md) for crontab, sy
 Record the current UTC timestamp (RFC 3339), then run the instrumented job once (or ask the user to trigger it).
 - **Path 1 (MCP):** Call `verify_check_ping(check_id, since)` and confirm `received: true` and `state: "UP"`.
 - **Path 2 (REST):** Poll `GET https://picokoi.com/v1/checks/{id}` and confirm `state` is `"UP"` and `last_ping_at` is at or after the run time.
-- **Path 3 (Trial):** Poll until `"verified": true`:
+- **Path 3 (Trial):** Poll until `"verified": true` (for several checks, `GET /v1/trial/checks` lists them all):
   ```bash
   curl -sS https://picokoi.com/v1/trial/check \
     -H "Authorization: Bearer $PICOKOI_TRIAL_TOKEN"
@@ -85,7 +85,7 @@ Record the current UTC timestamp (RFC 3339), then run the instrumented job once 
 ### Step 5 — Hand off cleanly
 - If using **Path 3 (Trial)**, give the user the `claim_url` and explain:
   1. Treat the claim link like a private invitation (first person to open and confirm claims it).
-  2. Signing in with Google at `claim_url` moves the check into their account **with the exact same ping URL** — nothing in the job needs to change.
+  2. Signing in with Google at `claim_url` moves the check (or every check of the trial) into their account **with the exact same ping URL** — nothing in the job needs to change. Integrations they already have start alerting at once.
   3. **Trial checks send no alerts** until claimed and an integration (Slack, Discord, Teams, Telegram, or webhook) is added at `https://picokoi.com/app/alerts`.
   4. Unclaimed checks expire automatically (`expires_at`).
 

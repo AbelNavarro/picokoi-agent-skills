@@ -1,6 +1,6 @@
 {
   "name": "picokoi",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Cron and heartbeat monitoring: create checks (even without an account), instrument scheduled jobs, verify real pings, and diagnose alerts with Picokoi.",
   "author": {
     "name": "Picokoi",

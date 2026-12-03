@@ -27,36 +27,52 @@ Connect to `https://picokoi.com/mcp` using OAuth 2.1 (interactive clients) or `A
 
 ## 2. No-Account Trial REST API
 
-No authentication required to create. Supports interval (`period_sec` 60–31,536,000) or 5-field UTC cron (`cron_expr`, `timezone: "UTC"`) schedules, with `grace_sec` 60–604,800.
+No authentication required to create. Supports interval (`period_sec` 60–31,536,000) or 5-field UTC cron (`cron_expr`, `timezone: "UTC"`) schedules, with `grace_sec` 60–604,800. Answers are indented JSON without `null` fields; add `?format=text` (or `Accept: text/plain`) for a short plain-text card.
 
 ### Create a trial check
+The body is optional (empty → a daily check named `trial-check`). Short form:
 ```http
 POST https://picokoi.com/v1/trial/checks
-Content-Type: application/json
 
-{
-  "name": "nightly-backup",
-  "schedule": {
-    "kind": "interval",
-    "period_sec": 86400,
-    "grace_sec": 3600
-  }
-}
+{"name": "nightly-backup", "cron": "0 3 * * *", "grace": "1h"}
 ```
+or `{"name": "queue-worker", "every": "15m"}` (durations: `90s`, `15m`, `1h`, `7d`, or seconds; grace defaults to 1 h, or a quarter of a period under 1 h). The canonical form also works:
+```json
+{"name": "nightly-backup", "schedule": {"kind": "interval", "period_sec": 86400, "grace_sec": 3600}}
+```
+Sending `schedule` together with `every`/`cron`/`grace` is `400 invalid_schedule`.
+
 Returns `201 Created`:
-- `ping_url`, `curl`, `trial_token` (`pkt_...`) — **shown only once**, in this response.
-- `status_url`: `https://picokoi.com/v1/trial/check`
+- `ping_url`, `curl` — **shown only once**, in this response.
+- `trial_token` (`pkt_...`) and `bundle_count` (checks sharing this token).
+- `status_url`: `https://picokoi.com/v1/trial/check`; `checks_url`: `https://picokoi.com/v1/trial/checks`
 - `claim_url`: `https://picokoi.com/claim#pkt_...` (token in fragment so it stays out of server logs)
 - `verified`: `false` initially
 - `expires_at`: 24 h from creation; moves to 72 h from creation after the first real ping.
 - Rate limits: 20/hour and 60/day per client address, 30/min globally (`429` with `Retry-After`), or `503 trials_full`.
+
+### Several jobs: one claim link (bundle)
+Send the first check's token when creating more checks:
+```http
+POST https://picokoi.com/v1/trial/checks
+Authorization: Bearer pkt_...
+
+{"name": "hourly-sync", "every": "1h"}
+```
+The new check joins the same trial (up to 10 live checks: `409 bundle_full` beyond that) and the same `claim_url` claims them all, all or nothing. A token whose checks were all claimed or expired returns `404`: create without `Authorization` to start over.
+
+```http
+GET https://picokoi.com/v1/trial/checks
+Authorization: Bearer pkt_...
+```
+Returns `{"count": N, "claim_url": "...", "checks": [...]}`, oldest first, without ping URLs. `404` once claimed or expired.
 
 ### Check trial verification status
 ```http
 GET https://picokoi.com/v1/trial/check
 Authorization: Bearer pkt_...
 ```
-Returns `200 OK` with `state`, `display_state`, `verified`, `verified_at`, `last_ping_at`, `expires_at`, and `claim_url` (never repeats `ping_url`). Returns `404` once claimed or expired.
+Returns `200 OK` for the newest check of the trial, with `state`, `display_state`, `verified`, `verified_at`, `last_ping_at`, `expires_at`, `bundle_count`, and `claim_url` (never repeats `ping_url`). Returns `404` once claimed or expired.
 
 ## 3. Authenticated REST API (`/v1`)
 

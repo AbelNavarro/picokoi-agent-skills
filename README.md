@@ -8,9 +8,11 @@ A job requests its unique ping URL after it runs; if a ping is late or reports f
 
 With the `picokoi` skill installed, a coding agent can:
 1. Scan your repository for scheduled jobs (read-only) and propose checks.
-2. Create a working heartbeat check in one `POST https://picokoi.com/v1/trial/checks` call — no signup or token needed.
-3. Wire the ping line into your job, run it, and confirm the real ping arrived.
-4. Hand you a claim link (`https://picokoi.com/claim#...`): sign in with Google to keep the check with the exact same ping URL and add alerts.
+2. Create working heartbeat checks via `POST https://picokoi.com/v1/trial/checks` — no signup or token needed (attach up to 10 jobs to one trial bundle using `Authorization: Bearer pkt_...`).
+3. Wire each ping line into your job, run it, and confirm the real ping arrived.
+4. Hand you **one** claim link (`https://picokoi.com/claim#...`): sign in with Google to keep every check with the exact same ping URL and add alerts.
+
+Humans can also test directly in a browser without an account at **https://picokoi.com/try**.
 
 If you already have a Picokoi account, the bundled remote MCP server (`https://picokoi.com/mcp`) connects over OAuth 2.1 (or a `pko_...` bearer token for headless/CI environments) with 13 tools.
 
