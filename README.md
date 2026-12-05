@@ -80,6 +80,7 @@ codex mcp add picokoi --url https://picokoi.com/mcp
 | `.claude-plugin/` | Claude Code plugin (with inline remote MCP server) and marketplace manifests |
 | `plugin.json` + `mcp_config.json` | Google Antigravity plugin and remote MCP configuration |
 | `gemini-extension.json` + `rules/GEMINI.md` | Gemini CLI extension manifest and shared rules |
+| `llms-install.md` | Remote MCP setup steps for coding agents such as Cline |
 
 ## Links
 
@@ -88,3 +89,6 @@ codex mcp add picokoi --url https://picokoi.com/mcp
 - Agent index (`llms.txt`): https://picokoi.com/llms.txt
 - Service status: https://picokoi.com/status
 - Support: contact@picokoi.com
+- Privacy policy: https://picokoi.com/privacy
+- Glama MCP listing: https://glama.ai/mcp/connectors/com.picokoi/picokoi
+- Setup guide for coding agents (Cline and others): [`llms-install.md`](llms-install.md)
