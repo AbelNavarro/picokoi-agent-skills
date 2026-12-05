@@ -41,7 +41,17 @@ ExecStartPost=/usr/bin/curl -fsS -m 10 --retry 5 --retry-connrefused ${PICOKOI_P
 
 ## GitHub Actions (Scheduled Workflow)
 
-Store the ping URL as repository secret `PICOKOI_PING_URL`:
+Store the ping URL as repository secret `PICOKOI_PING_URL` and add the official Marketplace action (`AbelNavarro/picokoi-ping-action@v1`) as the final step — it masks the URL and automatically pings success or `/fail` from `job.status`:
+
+```yaml
+- name: Ping Picokoi
+  if: always()
+  uses: AbelNavarro/picokoi-ping-action@v1
+  with:
+    ping-url: ${{ secrets.PICOKOI_PING_URL }}
+```
+
+Zero-action `curl` alternative:
 
 ```yaml
 - name: Ping Picokoi on success

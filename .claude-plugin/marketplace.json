@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Official Picokoi monitoring plugin and agent skill for cron jobs, CI pipelines, and scheduled tasks.",
-    "version": "1.2.1"
+    "version": "1.2.2"
   },
   "plugins": [
     {
       "name": "picokoi",
       "source": "./",
       "description": "Cron and heartbeat monitoring: create checks (even without an account), instrument scheduled jobs, verify real pings, and diagnose alerts with Picokoi.",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "author": {
         "name": "Picokoi",
         "email": "contact@picokoi.com"

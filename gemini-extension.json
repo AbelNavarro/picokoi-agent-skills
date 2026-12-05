@@ -1,6 +1,6 @@
 {
   "name": "picokoi",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Cron and heartbeat monitoring for scheduled jobs, backups, and CI pipelines via Picokoi.",
   "contextFileName": "rules/GEMINI.md",
   "mcpServers": {

@@ -58,7 +58,7 @@ See [references/api-and-mcp.md](./references/api-and-mcp.md) for exact payloads.
 curl -sS https://picokoi.com/v1/trial/checks -d '{"name":"nightly-backup","cron":"0 3 * * *"}'
 ```
 Use `"every":"15m"` (or `"1h"`, `"7d"`) for interval jobs, and an optional `"grace":"10m"`. The canonical `{"name":…,"schedule":{…}}` body also works.
-**Several jobs?** Create the first check as above, then send `-H "Authorization: Bearer $PICOKOI_TRIAL_TOKEN"` when creating each further check: they join the same trial (up to 10), and the user claims them all with **one** `claim_url`.
+**Several jobs?** Create the first check as above, then send the `trial_token` it returned as `-H "Authorization: Bearer pkt_YOUR_TRIAL_TOKEN"` when creating each further check: they join the same trial (up to 10), and the user claims them all with **one** `claim_url`.
 Save from the JSON response:
 - `ping_url` and `curl` (to wire into the job via env var / secret)
 - `trial_token` (`pkt_...`, to check verification status)
@@ -79,8 +79,9 @@ Record the current UTC timestamp (RFC 3339), then run the instrumented job once 
 - **Path 3 (Trial):** Poll until `"verified": true` (for several checks, `GET /v1/trial/checks` lists them all):
   ```bash
   curl -sS https://picokoi.com/v1/trial/check \
-    -H "Authorization: Bearer $PICOKOI_TRIAL_TOKEN"
+    -H "Authorization: Bearer pkt_YOUR_TRIAL_TOKEN"
   ```
+  Replace `pkt_YOUR_TRIAL_TOKEN` with the `trial_token` from the create response.
 
 ### Step 5 — Hand off cleanly
 - If using **Path 3 (Trial)**, give the user the `claim_url` and explain:
