@@ -1,6 +1,6 @@
 {
   "name": "picokoi",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "Cron and heartbeat monitoring: create checks (even without an account), instrument scheduled jobs, verify real pings, and diagnose alerts with Picokoi.",
   "author": {
     "name": "Picokoi",
@@ -9,6 +9,8 @@
   },
   "homepage": "https://picokoi.com",
   "privacyPolicyUrl": "https://picokoi.com/privacy",
+  "termsOfServiceUrl": "https://picokoi.com/terms",
+  "supportUrl": "https://picokoi.com/help#support",
   "repository": "https://github.com/AbelNavarro/picokoi-agent-skills",
   "license": "MIT",
   "keywords": [

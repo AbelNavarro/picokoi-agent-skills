@@ -2,7 +2,7 @@
 
 Official [Agent Skill](https://agentskills.io) and plugin bundle for **[Picokoi](https://picokoi.com)** — cron and heartbeat monitoring for scheduled jobs, CI pipelines, and backups.
 
-A job requests its unique ping URL after it runs; if a ping is late or reports failure (`/fail`), Picokoi alerts Slack, Discord, Microsoft Teams, Telegram, or a signed webhook. When Picokoi itself is degraded, affected checks report `UNKNOWN` instead of false `DOWN` alerts.
+A job requests its unique ping URL after it runs; if a ping is late or reports failure (`/fail`), Picokoi alerts your account email, Slack, Discord, Microsoft Teams, Telegram, or a signed webhook. When Picokoi itself is degraded, affected checks report `UNKNOWN` instead of false `DOWN` alerts.
 
 ## Works even without a Picokoi account
 
@@ -15,6 +15,16 @@ With the `picokoi` skill installed, a coding agent can:
 Humans can also test directly in a browser without an account at **https://picokoi.com/try**.
 
 If you already have a Picokoi account, the bundled remote MCP server (`https://picokoi.com/mcp`) connects over OAuth 2.1 (or a `pko_...` bearer token for headless/CI environments) with 13 tools.
+
+## Network endpoints and data
+
+Everything goes to Picokoi's own service, which the plugin's MCP server also belongs to:
+
+- `https://picokoi.com/mcp`: the remote MCP server (OAuth 2.1).
+- `https://picokoi.com/v1/...`: the REST API the skill calls with `curl` when no MCP connection is available (no-account trial checks, or a `pko_...` token the user provides).
+- `https://ping.picokoi.com/<token>`: the ping URL the skill wires into the user's job; the job, not the agent, requests it after each run.
+
+What is sent: check names, schedules and grace periods, and pings. Picokoi keeps checks until they are deleted, and pings for 7 days. Details: [privacy policy](https://picokoi.com/privacy) and [terms](https://picokoi.com/terms). Support: [picokoi.com/help#support](https://picokoi.com/help#support).
 
 ---
 
