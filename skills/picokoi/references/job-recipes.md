@@ -1,4 +1,4 @@
-# Picokoi Job Instrumentation Recipes
+# Picokoi Job Instrumentation and Event Recipes
 
 Always store the ping URL in an environment variable or secret manager rather than committing `pk_...` into version control.
 
@@ -103,3 +103,113 @@ async function pingPicokoi(failed = false) {
 | Weekly | `604800` | `7200` (2 h) |
 
 Set `grace_sec` larger than the job's normal runtime variance (plus retries) so slow runs do not trigger false alerts.
+
+---
+
+# Event Notification Recipes
+
+Store the event URL as `PICOKOI_EVENT_URL` (env var or CI secret). Use an `Idempotency-Key` that names the occurrence, never a fixed string. Full pages: `https://picokoi.com/recipes`.
+
+## Shell: Notify When a Command Finishes
+
+```bash
+#!/usr/bin/env bash
+# notify-done <command> [args...]
+set -uo pipefail
+log=$(mktemp); start=$(date +%s)
+"$@" 2>&1 | tee "$log"; status=${PIPESTATUS[0]}
+if [ "$status" -eq 0 ]; then level=success; result=finished; else level=error; result="failed (exit $status)"; fi
+tail -n 20 "$log" | curl -fsS -m 10 --retry 5 --retry-connrefused --data-binary @- \
+  -H "X-Picokoi-Title: $(basename "$1") $result" \
+  -H "Idempotency-Key: run-$(hostname)-$$-$start" \
+  "$PICOKOI_EVENT_URL?level=$level" > /dev/null || true
+rm -f "$log"; exit "$status"
+```
+
+## Python (Standard Library)
+
+```python
+import json, os, urllib.request
+
+def notify(title, message="", *, level="info", url=None, data=None, key=None):
+    endpoint = os.environ.get("PICOKOI_EVENT_URL")
+    if not endpoint:
+        return
+    body = {"title": title, "message": message, "level": level}
+    if url:
+        body["url"] = url
+    if data:
+        body["data"] = data
+    req = urllib.request.Request(endpoint, data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json"}, method="POST")
+    if key:
+        req.add_header("Idempotency-Key", key)
+    try:
+        urllib.request.urlopen(req, timeout=10).close()
+    except OSError:
+        pass  # never break the caller over a notification
+
+# notify("New signup", "Plan: pro", level="success", key=f"signup-{user.id}")
+```
+
+## Node.js (Built-in `fetch`)
+
+```js
+export async function notify(title, { message = "", level = "info", url, data, key } = {}) {
+  const endpoint = process.env.PICOKOI_EVENT_URL;
+  if (!endpoint) return;
+  try {
+    await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(key && { "Idempotency-Key": key }) },
+      body: JSON.stringify({ title, message, level, url, data }),
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch {} // never break the caller over a notification
+}
+```
+
+## GitHub Actions: Deploy Finished or Failed
+
+```yaml
+      - name: Notify Picokoi
+        if: always()
+        env:
+          PICOKOI_EVENT_URL: ${{ secrets.PICOKOI_EVENT_URL }}
+          STATUS: ${{ job.status }}
+        run: |
+          if [ "$STATUS" = success ]; then level=success; else level=error; fi
+          jq -n --arg title "Deploy $STATUS: $GITHUB_REPOSITORY" \
+                --arg message "$GITHUB_REF_NAME @ ${GITHUB_SHA::7} by $GITHUB_ACTOR" \
+                --arg level "$level" \
+                --arg url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+                '{title: $title, message: $message, level: $level, url: $url}' |
+          curl -fsS -m 10 --retry 5 --retry-connrefused --data-binary @- \
+            -H "Content-Type: application/json" \
+            -H "Idempotency-Key: deploy-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            "$PICOKOI_EVENT_URL"
+```
+
+## n8n / Zapier
+
+HTTP Request node (Zapier: Webhooks by Zapier → POST, payload type JSON) to the event URL with header `Idempotency-Key: order-{{ $json.id }}` and body `{"title":"New order #{{ $json.id }}","message":"…","level":"success"}`. A small JSON webhook can also point straight at the event URL: unknown top-level keys land in `data` (≤ 4 KiB).
+
+## Database Watcher (New Signups, No App Changes)
+
+```sh
+#!/bin/sh
+# cron: * * * * *  — one event whenever the user count grows
+set -eu
+state=/var/lib/signup-watcher/last_count; mkdir -p "$(dirname "$state")"
+count=$(psql -tAc "SELECT count(*) FROM users")
+prev=$(cat "$state" 2>/dev/null || echo "$count")
+if [ "$count" -gt "$prev" ]; then
+  curl -fsS -m 10 --retry 5 --retry-connrefused \
+    -H "Content-Type: application/json" \
+    -H "Idempotency-Key: user-count-$count" \
+    -d "{\"title\":\"New signup\",\"message\":\"$count users in total\",\"level\":\"success\",\"data\":{\"users\":$count}}" \
+    "$PICOKOI_EVENT_URL"
+fi
+echo "$count" > "$state"
+```
+If the send fails, `set -e` exits before saving the count, so the next run retries with the same key.

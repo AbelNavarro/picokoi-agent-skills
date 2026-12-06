@@ -5,15 +5,15 @@
     "email": "contact@picokoi.com"
   },
   "metadata": {
-    "description": "Official Picokoi monitoring plugin and agent skill for cron jobs, CI pipelines, and scheduled tasks.",
-    "version": "1.2.3"
+    "description": "Official Picokoi plugin and agent skill: event notifications for scripts, apps and AI agents, and heartbeat monitoring for cron jobs, CI pipelines and backups.",
+    "version": "1.3.0"
   },
   "plugins": [
     {
       "name": "picokoi",
       "source": "./",
-      "description": "Cron and heartbeat monitoring: create checks (even without an account), instrument scheduled jobs, verify real pings, and diagnose alerts with Picokoi.",
-      "version": "1.2.3",
+      "description": "Event notifications to Slack, Discord, Teams, Telegram, email or webhooks, plus cron heartbeat monitoring. Try with no account, verify a real event, then claim.",
+      "version": "1.3.0",
       "author": {
         "name": "Picokoi",
         "email": "contact@picokoi.com"
@@ -22,11 +22,14 @@
       "repository": "https://github.com/AbelNavarro/picokoi-agent-skills",
       "license": "MIT",
       "keywords": [
+        "notifications",
+        "events",
         "cron",
-        "monitoring",
         "heartbeat",
+        "monitoring",
         "scheduled-jobs",
         "alerts",
+        "webhooks",
         "devops"
       ],
       "category": "monitoring"

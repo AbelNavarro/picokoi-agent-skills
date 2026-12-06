@@ -2,8 +2,8 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "picokoi",
   "displayName": "Picokoi",
-  "version": "1.2.3",
-  "description": "Cron and heartbeat monitoring: create checks (even without an account), instrument scheduled jobs, verify real pings, and diagnose alerts with Picokoi.",
+  "version": "1.3.0",
+  "description": "Event notifications to Slack, Discord, Teams, Telegram, email or webhooks, plus cron heartbeat monitoring. Try with no account, verify a real event, then claim.",
   "author": {
     "name": "Picokoi",
     "url": "https://picokoi.com"
@@ -13,16 +13,19 @@
   "license": "MIT",
   "logo": "assets/logo.svg",
   "keywords": [
+    "notifications",
+    "events",
     "cron",
-    "monitoring",
     "heartbeat",
+    "monitoring",
     "scheduled-jobs",
     "alerts",
+    "webhooks",
     "devops"
   ],
   "suggestedPrompts": [
-    "Find the scheduled jobs in this repo and set up Picokoi monitoring for them.",
-    "Which of my Picokoi checks are down, and why?",
-    "Did my backup job send a real ping to Picokoi after I ran it?"
+    "Notify me on Discord and email when this script finishes, without hardcoding a webhook.",
+    "Find the scheduled jobs in this repo and set up Picokoi heartbeat monitoring for them.",
+    "Send me a Picokoi notification when you finish this task."
   ]
 }
