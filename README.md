@@ -102,11 +102,15 @@ codex mcp add picokoi --url https://picokoi.com/mcp
 |---|---|
 | `skills/picokoi/SKILL.md` | Agent Skill: event notifications and job discovery, no-account trial & claim, MCP/REST workflows, verification & secret guardrails |
 | `skills/picokoi/references/api-and-mcp.md` | Complete reference for all 21 MCP tools, event URLs, and `/v1` + `/v1/trial` REST endpoints |
-| `skills/picokoi/references/job-recipes.md` | Instrumentation snippets for crontab, shell, systemd, GitHub Actions, Python, and Node.js |
+| `skills/picokoi/references/job-recipes.md` | Instrumentation snippets for crontab, shell, systemd, GitHub Actions (scheduled workflows and CI builds on push), Python, and Node.js |
 | `.claude-plugin/` | Claude Code plugin (with inline remote MCP server) and marketplace manifests |
 | `plugin.json` + `mcp_config.json` | Google Antigravity plugin and remote MCP configuration |
 | `gemini-extension.json` + `rules/GEMINI.md` | Gemini CLI extension manifest and shared rules |
 | `llms-install.md` | Remote MCP setup steps for coding agents such as Cline |
+
+## CI notifications
+
+Failed CI builds are reported to [Picokoi](https://picokoi.com/?utm_source=github&utm_medium=readme&utm_campaign=picokoi-agent-skills) as events by [picokoi-ping-action](https://github.com/AbelNavarro/picokoi-ping-action).
 
 ## Links
 

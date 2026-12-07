@@ -1,9 +1,10 @@
 ---
 name: picokoi
 description: >-
-  Monitor cron jobs, CI pipelines, backups, and other scheduled tasks with
-  Picokoi heartbeat checks, and send event notifications ("notify me when you
-  finish", "tell me when a deploy, signup or order happens") to the user's
+  Monitor cron jobs, scheduled CI workflows, backups, and other scheduled tasks
+  with Picokoi heartbeat checks, and send event notifications ("notify me when
+  you finish", "tell me when a CI build fails, a deploy, signup or order
+  happens") to the user's
   Slack, Discord, Teams, Telegram, email or webhook. Use when the user asks to
   monitor a scheduled job, set up dead-man's-switch / cron alerts, check why a
   job is down or missed a run, wire up a Picokoi ping or event URL, get notified
@@ -17,7 +18,18 @@ Picokoi notifies the user on their own integrations (Slack, Discord, Microsoft T
 
 1. **Something stops happening** (heartbeat, dead man's switch): after a job succeeds, it sends an HTTP request to its unique ping URL (`https://ping.picokoi.com/pk_...`). If a ping is late, Picokoi alerts. If Picokoi itself is degraded, affected checks report `UNKNOWN` instead of false `DOWN` alerts. → Workflows A and B.
 2. **A scheduled job fails:** the job calls `<ping_url>/fail` and Picokoi alerts right away. → Workflow A.
-3. **Something happens** (event notifications): a script, app, CI pipeline, SaaS webhook or you, the agent, sends an event (title, message, level, link) and Picokoi delivers it to the integrations the user chose once. Producers never hold chat or email credentials. → Workflows C and D.
+3. **Something happens** (event notifications): a script, app, CI build (push, pull request, deploy), SaaS webhook or you, the agent, sends an event (title, message, level, link) and Picokoi delivers it to the integrations the user chose once. Producers never hold chat or email credentials. → Workflows C and D.
+
+## Choose by how the job is triggered
+
+Look before choosing (crontab, systemd timer, CI config such as the GitHub Actions `on:` block):
+
+| The job runs | Create | Why |
+|---|---|---|
+| On a fixed schedule: cron, systemd timer, `on: schedule`, nightly backup | **heartbeat check** (Workflow A) | Picokoi also alerts when a run never happens |
+| When something triggers it: push, pull request, release, deploy, a user, a webhook | **event source** (Workflow D), usually sending an event when it fails | It has no schedule to miss |
+
+A check on an irregular job goes `DOWN` whenever nobody triggers it. Never add a schedule or a new workflow to make a job fit a check: instrument the trigger the user already has. GitHub Actions: `AbelNavarro/picokoi-ping-action@v1` with `event-url` for push and pull request builds (sends an event when the build fails), or `ping-url` for scheduled workflows.
 
 ## Guardrails
 
@@ -137,7 +149,7 @@ Read the answer: `delivery_count` is how many integrations will be notified. `su
 
 ## Workflow D: Set Up an Event Source for a Script or App
 
-Use when the user wants a script, backend, CI pipeline, cron job, IoT device or SaaS webhook to notify them ("tell me on every new signup", "message me when the deploy finishes").
+Use when the user wants a script, backend, CI build (push, pull request), deploy, cron job, IoT device or SaaS webhook to notify them ("tell me on every new signup", "message me when the deploy finishes").
 
 ### Step 1 — Find where the event happens (read-only)
 Locate the code path or job (signup handler after its commit, deploy workflow's last step, backup script's end). Propose the event's title, level, and an `Idempotency-Key` built from the occurrence's id. Get the user's approval before editing.

@@ -5,15 +5,15 @@
     "email": "contact@picokoi.com"
   },
   "metadata": {
-    "description": "Official Picokoi plugin and agent skill: event notifications for scripts, apps and AI agents, and heartbeat monitoring for cron jobs, CI pipelines and backups.",
-    "version": "1.3.0"
+    "description": "Official Picokoi plugin and agent skill: event notifications for scripts, apps and AI agents, and heartbeat monitoring for cron jobs, scheduled CI workflows and backups.",
+    "version": "1.4.0"
   },
   "plugins": [
     {
       "name": "picokoi",
       "source": "./",
       "description": "Event notifications to Slack, Discord, Teams, Telegram, email or webhooks, plus cron heartbeat monitoring. Try with no account, verify a real event, then claim.",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "author": {
         "name": "Picokoi",
         "email": "contact@picokoi.com"

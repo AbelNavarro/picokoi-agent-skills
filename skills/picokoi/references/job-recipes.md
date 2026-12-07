@@ -41,6 +41,8 @@ ExecStartPost=/usr/bin/curl -fsS -m 10 --retry 5 --retry-connrefused ${PICOKOI_P
 
 ## GitHub Actions (Scheduled Workflow)
 
+Only for workflows with `on: schedule`. Builds on push or pull request use an event source: see "GitHub Actions: CI Build Failed" below.
+
 Store the ping URL as repository secret `PICOKOI_PING_URL` and add the official Marketplace action (`AbelNavarro/picokoi-ping-action@v1`) as the final step — it masks the URL and automatically pings success or `/fail` from `job.status`:
 
 ```yaml
@@ -169,7 +171,23 @@ export async function notify(title, { message = "", level = "info", url, data, k
 }
 ```
 
+## GitHub Actions: CI Build Failed (push, pull request)
+
+Create an event source (`create_event_source`, or `POST /v1/trial/event-sources`), store its URL as repository secret `PICOKOI_EVENT_URL`, and add one last step to the existing CI job. Don't add a schedule or a new workflow:
+
+```yaml
+      - name: Notify Picokoi
+        if: always()
+        uses: AbelNavarro/picokoi-ping-action@v1
+        with:
+          event-url: ${{ secrets.PICOKOI_EVENT_URL }}
+```
+
+A failed build sends one event (`CI failed: owner/repo (branch)`, level `error`, with commit, trigger, job and a link to the run); passing builds send nothing unless `notify-on: always`. One event per job and run attempt. Pull requests from forks get no secrets and skip with a warning. To verify, trigger a run with `notify-on: always` (or let a real build fail) and check the event source's `event_count_total`.
+
 ## GitHub Actions: Deploy Finished or Failed
+
+The action above with `event-url` and `notify-on: always` reports every deploy. Without the action:
 
 ```yaml
       - name: Notify Picokoi
