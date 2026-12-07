@@ -108,6 +108,10 @@ codex mcp add picokoi --url https://picokoi.com/mcp
 | `gemini-extension.json` + `rules/GEMINI.md` | Gemini CLI extension manifest and shared rules |
 | `llms-install.md` | Remote MCP setup steps for coding agents such as Cline |
 
+## Monitoring
+
+A weekly [heartbeat workflow](.github/workflows/heartbeat.yml) pings [Picokoi](https://picokoi.com/?utm_source=github&utm_medium=readme&utm_campaign=picokoi-agent-skills), which alerts when the run fails or stops arriving.
+
 ## Links
 
 - Website & sign-in (Google or GitHub): https://picokoi.com
